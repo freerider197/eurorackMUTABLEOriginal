@@ -9,7 +9,32 @@ A fork of Mutable Instruments' Eurorack firmware. The work here is **Tomline** (
 Streams hardware that turns it into a pitched bass tom (BT) / low tom (LT) voice. Trigger into EXCITE 1, V/oct into
 EXCITE 2, sound from OUT 1. It reuses the stock Streams drivers, calibration code and audio bootloader.
 
-The owner is not a developer. Explain results in plain words, and ask before anything risky.
+<!-- core rules v1: the same text in every project of the owner. To change it: change it in every project and bump the version. The project's own rules below win where they differ. -->
+## Core rules (v1)
+
+The owner is not a developer: short, plain answers; say what was verified and what was assumed. Ask before anything risky.
+
+**Start**
+- One task = one issue = one session = one branch = one small PR. A new task is a new session (or `/clear`).
+- Restate the goal and "done when" in 2–3 lines. Read what the project already wrote down for this task (the issue, the map or brief, open items) before searching the code.
+- Bigger job (a new feature, a refactor, many files): a short summary of what you understood plus a rough token estimate, then wait for the owner's go. A small fix: just do it.
+- A question gets an answer, not a build. A request that can be read two ways: ask which.
+- Only what was asked: no extra features, files, tests or doc rewrites. List ideas at the end.
+- Work grows past the issue: stop, say so, propose a follow-up issue.
+
+**Don't pay twice**
+- Find first (`grep -n`, small result), then read about 40 lines around it. History, data and generated files (CHANGELOG, HANDOFF, session notes, data, build output): grep only, never read whole.
+- Don't re-read a file you already read this session unless it changed, and don't re-read a file after editing it to check the edit.
+- Broad "where is X used?" searches go to a search subagent, so only its answer comes back.
+- While working, run only the tests the change can reach; the full suite once, before the PR. Show only the end of a run (`| tail -5`).
+- One best-guess version, not several variants.
+- Setup that every session repeats (toolchains, packages, submodules) belongs in the environment's setup script: if you had to do it by hand, say so.
+
+**Finish**
+- Before "done": run the tests, report the count, and say what was not tested (e.g. "not tested on hardware").
+- Commits: one change each, subject at most 72 characters, imperative. Don't push to the default branch and don't merge unless the owner says so: open the PR ("Closes #N") and give the owner the link.
+- One dated entry at the top of `CHANGELOG.md`.
+- The owner corrects something every agent should know: propose one line for this project's `AGENTS.md`. If it belongs in every project, say "core rule" so it goes into all of them.
 
 ## Commands
 
@@ -67,29 +92,20 @@ node tomline/test/compare_browser.js
 
 ## Safety: hardware and stock code
 
-- **Untested on a real module.** Never say something works on the hardware unless the owner confirmed it. Say "builds" or
-  "renders" instead.
-- Don't edit `streams/`, `stmlib/`, `stm_audio_bootloader/` or other modules. Tomline reuses them unchanged; wrap or copy
-  into `tomline/` instead.
-- Keep the flash layout: bootloader 0x08000000 (16 KB), app 0x08004000 (112 KB), settings 0x0801F000, calibration
-  0x0801FC00. Moving these can brick an update or wipe the owner's calibration.
+- **Untested on a real module.** Never say something works on the hardware unless the owner confirmed it. Say "builds" or "renders" instead.
+- Don't edit `streams/`, `stmlib/`, `stm_audio_bootloader/` or other modules. Tomline reuses them unchanged; wrap or copy into `tomline/` instead.
+- Keep the flash layout: bootloader 0x08000000 (16 KB), app 0x08004000 (112 KB), settings 0x0801F000, calibration 0x0801FC00. Moving these can brick an update or wipe the owner's calibration.
 - Keep the encoder settings (`-s 48000 -b 12000 -c 6000 -p 256`): the Streams bootloader expects them.
 - Never delete or overwrite `tomline/release/streams_1.01_original.wav`; it is the way back to stock.
-- Only add a new file to `tomline/release/` when the owner asks for a release. Release the build the owner tried, under
-  its own build number (`tomline-vNN.wav` / `.bin`, see "Build numbers"); never overwrite an old one. The older
-  `tomline-0.1`–`0.4` files stay as they are.
+- Only add a new file to `tomline/release/` when the owner asks for a release. Release the build the owner tried, under its own build number (`tomline-vNN.wav` / `.bin`, see "Build numbers"); never overwrite an old one. The older `tomline-0.1`–`0.4` files stay as they are.
 - Don't add packages, downloads or network calls without asking.
 
 ## Scope and workflow
 
-- One task = one GitHub issue = one branch = one small PR. If the work grows past the issue, stop and say so; propose a
-  follow-up issue instead of doing it.
-- Before coding, restate the goal and "done when" in 2–3 lines. For anything touching flash layout, calibration, saved
-  settings or the bootloader, describe the plan and wait for an OK.
+- For anything touching flash layout, calibration, saved settings or the bootloader, describe the plan and wait for an OK.
 - Branch from the newest `tomline-firmware` (first command above, before any work) and open the PR against it. Branch names: `<agent>/<issue-number>-<short-topic>`,
   e.g. `claude/12-lt-decay-range`.
-- Commits: one change each. Subject ≤ 72 chars, imperative, no semicolon lists ("Fix LT pitch drift at high V/oct").
-  Add a body only for the why.
+- Commits: no semicolon lists ("Fix LT pitch drift at high V/oct"). Add a body only for the why.
 - Add or update a check in `tomline/test/render.cc` for every voice or parameter change.
 - **Every finished task ends with a PR against `tomline-firmware`. Open it yourself, never ask whether to; this is the owner's
   standing permission.** Don't push to `tomline-firmware` or `master`; let the owner merge. `.github/pull_request_template.md`
@@ -108,11 +124,8 @@ Keep it short. Use exactly these sections:
 
 ## Browser model first
 
-- Tests and demos run in the browser model first (`tomline/browser/`, online at
-  https://claude.ai/artifact/Ad2fPxFnc93cGY7k4Hzxwt), then on the module.
-- Its `BEGIN FIRMWARE PORT` block must stay bit-exact with `voice.cc` and `parameters.cc`. After changing either,
-  update the port, run `compare_browser.js` (must say IDENTICAL), run `tools/make_standalone.py`, and republish the
-  online version.
+- Tests and demos run in the browser model first (`tomline/browser/`, online at https://claude.ai/artifact/Ad2fPxFnc93cGY7k4Hzxwt), then on the module.
+- Its `BEGIN FIRMWARE PORT` block must stay bit-exact with `voice.cc` and `parameters.cc`. After changing either, update the port, run `compare_browser.js` (must say IDENTICAL), run `tools/make_standalone.py`, and republish the online version.
 
 ## Notes
 
