@@ -104,8 +104,7 @@ node tomline/test/compare_browser.js
 ## Scope and workflow
 
 - For anything touching flash layout, calibration, saved settings or the bootloader, describe the plan and wait for an OK.
-- Branch from the newest `tomline-firmware` (first command above, before any work) and open the PR against it. Branch names: `<agent>/<issue-number>-<short-topic>`,
-  e.g. `claude/12-lt-decay-range`.
+- Branch from the newest `tomline-firmware` (first command above) and open the PR against it, e.g. `claude/12-lt-decay-range`.
 - Commits: no semicolon lists ("Fix LT pitch drift at high V/oct"). Add a body only for the why.
 - Add or update a check in `tomline/test/render.cc` for every voice or parameter change.
 - **Every finished task ends with a PR against `tomline-firmware`. Open it yourself, never ask whether to; this is the owner's
