@@ -57,30 +57,36 @@ The owner is not a developer: short, plain answers; say what was verified and wh
 git fetch origin tomline-firmware && git merge --no-edit origin/tomline-firmware
 
 # once per clone: the shared libraries are git submodules
-git submodule update --init --depth 1 stmlib stm_audio_bootloader
+git submodule update --init --depth 1 stmlib stm_audio_bootloader && mkdir -p build
 
-# test: runs the real voice.cc + parameters.cc on a computer, writes build/tomline_*.wav. Run before every commit
-g++ -O2 -I. -o build/tomline_render tomline/test/render.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_render
+# once per Mac: the compiler, in the `tools` folder next to this repository, nothing system-wide
+curl -L -o ../tools/gcc132.tar.xz https://developer.arm.com/-/media/Files/downloads/gnu/13.2.rel1/binrel/arm-gnu-toolchain-13.2.rel1-darwin-arm64-arm-none-eabi.tar.xz
+shasum -a 256 ../tools/gcc132.tar.xz   # 39c44f8af42695b7b871df42e346c09fee670ea8dfc11f17083e296ea2b0d279
+tar xJf ../tools/gcc132.tar.xz -C ../tools
+ARM=$(cd ../tools/arm-gnu-toolchain-13.2.Rel1-darwin-arm64-arm-none-eabi && pwd)   # every session; in a worktree use the full path
+
+# test: runs the real voice.cc + parameters.cc on a computer, writes build/tomline_*.wav. Run before every commit (Mac g++ is clang: needs -std=c++17)
+g++ -std=c++17 -O2 -I. -o build/tomline_render tomline/test/render.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_render
 
 # panel test: runs the real ui.cc (knobs, buttons, pick-up, calibration entry) with driver stand-ins. Run after any ui.cc change
-g++ -O2 -Itomline/test/stub -I. -o build/tomline_panel tomline/test/panel.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_panel
+g++ -std=c++17 -O2 -Itomline/test/stub -I. -o build/tomline_panel tomline/test/panel.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_panel
 
-# firmware + audio update file (needs arm-none-eabi-gcc and numpy) -> build/tomline/tomline.bin, tomline.wav
-make -f tomline/makefile TOOLCHAIN_PATH=/usr/ wav
+# firmware + audio update file (needs numpy) -> build/tomline/tomline.bin, tomline.wav
+make -f tomline/makefile TOOLCHAIN_PATH="$ARM/" wav
 
 # worst-case stack (main loop + both interrupts) must fit the 4 KB in tomline/tomline.ld. Run after every firmware build
-python3 tomline/tools/stack_usage.py build/tomline/tomline.elf
+PATH="$ARM/bin:$PATH" python3 tomline/tools/stack_usage.py build/tomline/tomline.elf
 
 # check an update file decodes back to the .bin, packet by packet
 python3 tomline/tools/check_wav.py build/tomline/tomline.wav build/tomline/tomline.bin
 
 # check the browser model still matches the firmware, sample for sample (needs node)
-g++ -O2 -I. -o build/tomline_words tomline/test/words.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_words
+g++ -std=c++17 -O2 -I. -o build/tomline_words tomline/test/words.cc tomline/voice.cc tomline/parameters.cc && ./build/tomline_words
 node tomline/test/compare_browser.js
 ```
 
 - Report the render results (pitch error per volt, OUT 1 range and rest level) and whether the firmware built.
-- No `arm-none-eabi-gcc`? Say the firmware build was not run; don't claim it builds.
+- No compiler in `tools`? Say the firmware build was not run; don't claim it builds.
 - There is no CI, linter or formatter. Do not add one unless asked.
 
 ## Layout

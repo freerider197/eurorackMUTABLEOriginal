@@ -212,7 +212,8 @@ Not measured yet:
 
 ## Building
 
-From the root of this repository, with `arm-none-eabi-gcc` on the path
+On the Mac, use the commands in `AGENTS.md` ("Commands"). On Linux, from the
+root of this repository, with `arm-none-eabi-gcc` on the path
 (tested with 13.2 from Ubuntu 24.04; the stock Streams code also builds with
 it):
 
