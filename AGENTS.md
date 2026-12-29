@@ -45,7 +45,7 @@ The owner is not a developer: short, plain answers; say what was verified and wh
 
 ## This project (wins over the core rules)
 
-**Runs in:** Hardware (cloud environment)
+**Runs in:** Mac (the project's folder there, no cloud environment)
 - Base branch: `tomline-firmware`. Version: "Next build" in `tomline/VERSIONS.md` (v01, v02...).
 - Merge: the owner merges. Open the PR, give the link, never merge it yourself.
 - Ask first for flash layout, calibration, saved settings or the bootloader: describe the plan and wait for an OK.
