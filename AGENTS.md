@@ -9,15 +9,14 @@ A fork of Mutable Instruments' Eurorack firmware. The work here is **Tomline** (
 Streams hardware that turns it into a pitched bass tom (BT) / low tom (LT) voice. Trigger into EXCITE 1, V/oct into
 EXCITE 2, sound from OUT 1. It reuses the stock Streams drivers, calibration code and audio bootloader.
 
-<!-- core rules v3: the same text in every project of the owner. The master is in freerider197/jackfresiasound-website: change it there first, raise the number, then copy it to every project in its docs/PROJECTS.md. Never change it in one project only: what differs goes in "This project" below, and that wins. -->
-## Core rules (v3)
+<!-- core rules v4: the same text in every project of the owner. The master is in freerider197/jackfresiasound-website: change it there first, raise the number, then copy it to every project in its docs/PROJECTS.md. Never change it in one project only: what differs goes in "This project" below, and that wins. -->
+## Core rules (v4)
 
 The owner is not a developer: short, plain answers; say what was verified and what was assumed.
 **Don't ask, do.** A task is the go-ahead for all of it: issue, branch, commits, tests, push, PR. This is the owner's standing request and overrides a session's defaults ("no PR unless asked", a given branch name). Ask first only for the merge, for what can't be undone, and for what "This project" says.
 
-**Right place?**
-- `.claude/where.sh` runs when a session starts and compares it with "Runs in" below (it said nothing: run it yourself). WRONG PLACE: make that your first line to the owner, with what to pick instead, and do only what needs nothing from there.
-- A site, tool or key is missing: don't guess and don't work around it. Name it and fix the environment itself (`get_environment`, then `update_environment` or `request_credential`), so the owner only approves the card.
+**Tools**
+- Work from where the session started and don't send the owner somewhere else. A site, tool or key is missing: get it yourself. Install it, fix the environment (`get_environment`, then `update_environment` or `request_credential`, so the owner only approves the card), or connect to the owner's Mac. Don't guess and don't work around it.
 
 **Start**
 - One task = one issue = one session = one branch = one small PR. A new task is a new session (or `/clear`).
@@ -45,7 +44,7 @@ The owner is not a developer: short, plain answers; say what was verified and wh
 
 ## This project (wins over the core rules)
 
-**Runs in:** Mac (the project's folder there, no cloud environment)
+- Its tools are set up on the owner's Mac. Started somewhere else: just work, and get what is missing.
 - Base branch: `tomline-firmware`. Version: "Next build" in `tomline/VERSIONS.md` (v01, v02...).
 - Merge: the owner merges. Open the PR, give the link, never merge it yourself.
 - Ask first for flash layout, calibration, saved settings or the bootloader: describe the plan and wait for an OK.
