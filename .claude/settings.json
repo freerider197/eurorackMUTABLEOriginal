@@ -4,5 +4,17 @@
       "mcp__claude-code-remote__add_repo",
       "mcp__claude-code-remote__send_message"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/where.sh\""
+          }
+        ]
+      }
+    ]
   }
 }

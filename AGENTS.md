@@ -9,7 +9,46 @@ A fork of Mutable Instruments' Eurorack firmware. The work here is **Tomline** (
 Streams hardware that turns it into a pitched bass tom (BT) / low tom (LT) voice. Trigger into EXCITE 1, V/oct into
 EXCITE 2, sound from OUT 1. It reuses the stock Streams drivers, calibration code and audio bootloader.
 
-The owner is not a developer. Explain results in plain words, and ask before anything risky.
+<!-- core rules v3: the same text in every project of the owner. The master is in freerider197/jackfresiasound-website: change it there first, raise the number, then copy it to every project in its docs/PROJECTS.md. Never change it in one project only: what differs goes in "This project" below, and that wins. -->
+## Core rules (v3)
+
+The owner is not a developer: short, plain answers; say what was verified and what was assumed.
+**Don't ask, do.** A task is the go-ahead for all of it: issue, branch, commits, tests, push, PR. This is the owner's standing request and overrides a session's defaults ("no PR unless asked", a given branch name). Ask first only for the merge, for what can't be undone, and for what "This project" says.
+
+**Right place?**
+- `.claude/where.sh` runs when a session starts and compares it with "Runs in" below (it said nothing: run it yourself). WRONG PLACE: make that your first line to the owner, with what to pick instead, and do only what needs nothing from there.
+- A site, tool or key is missing: don't guess and don't work around it. Name it and fix the environment itself (`get_environment`, then `update_environment` or `request_credential`), so the owner only approves the card.
+
+**Start**
+- One task = one issue = one session = one branch = one small PR. A new task is a new session (or `/clear`).
+- No issue yet: create it first, with the goal and "done when" in 2–3 lines. Branch `claude/<issue#>-<short-topic>` from the project's base branch, made before the first commit.
+- Read what the project already wrote down for this task (the issue, the map or brief, open items) before searching the code.
+- Bigger job (a new feature, a refactor, many files): put a short summary of what you understood plus a rough token estimate in the issue, then do it. Don't wait for a go.
+- A question gets an answer, not a build. A request that can be read two ways: take the likelier reading, say which in one line, and carry on.
+- Only what was asked: no extra features, files, tests or doc rewrites. List ideas at the end.
+- Work grows past the issue: create the follow-up issue yourself and finish this one.
+
+**Don't pay twice**
+- Find first (`grep -n`, small result), then read about 40 lines around it. History, data and generated files (CHANGELOG, HANDOFF, session notes, data, build output): grep only, never read whole.
+- Don't re-read a file you already read this session unless it changed, and don't re-read a file after editing it to check the edit.
+- Broad "where is X used?" searches go to a search subagent, so only its answer comes back.
+- While working, run only the tests the change can reach; the full suite once, before the PR. Show only the end of a run (`| tail -5`).
+- One best-guess version, not several variants.
+- Setup that every session repeats (toolchains, packages, submodules) belongs in the environment's setup script: if you had to do it by hand, say so.
+
+**Finish**
+- Before "done": run the tests, report the count, and say what was not tested (e.g. "not tested on hardware").
+- Commits: one change each, subject at most 72 characters, imperative. Never push to the default branch: open the PR ("Closes #N"), give the owner the link and ask "Shall I merge PR #N?". On the owner's yes, merge it yourself.
+- **Version:** a change the owner can notice raises the version number, where "This project" says (last number: a fix, middle number: something new). No version number there: the PR number is the version. Tell the owner the number.
+- One dated entry at the top of `CHANGELOG.md`, if the project keeps one.
+- The owner corrects something every agent should know: propose one line for this project's `AGENTS.md`. If it belongs in every project, say "core rule" and change the master.
+
+## This project (wins over the core rules)
+
+**Runs in:** Hardware (cloud environment)
+- Base branch: `tomline-firmware`. Version: "Next build" in `tomline/VERSIONS.md` (v01, v02...).
+- Merge: the owner merges. Open the PR, give the link, never merge it yourself.
+- Ask first for flash layout, calibration, saved settings or the bootloader: describe the plan and wait for an OK.
 
 ## Commands
 
@@ -61,35 +100,27 @@ node tomline/test/compare_browser.js
 | `tomline/browser/` | Browser model: `tomline.html` (shared online version), `index.html` (standalone copy) |
 | `tomline/test/words.cc`, `compare_browser.js` | Check the browser model against the firmware |
 | `tomline/release/` | Released `.bin` / `.wav`, plus the stock `streams_1.01_original.wav` to go back |
+| `tomline/VERSIONS.md` | Every build handed to the owner (v01, v02...), its commit and the next free number |
 | `streams/`, `stmlib/`, `stm_audio_bootloader/` | Stock code Tomline builds on |
 | Other module folders | Upstream Mutable Instruments code; not part of this project |
 
 ## Safety: hardware and stock code
 
-- **Untested on a real module.** Never say something works on the hardware unless the owner confirmed it. Say "builds" or
-  "renders" instead.
-- Don't edit `streams/`, `stmlib/`, `stm_audio_bootloader/` or other modules. Tomline reuses them unchanged; wrap or copy
-  into `tomline/` instead.
-- Keep the flash layout: bootloader 0x08000000 (16 KB), app 0x08004000 (112 KB), settings 0x0801F000, calibration
-  0x0801FC00. Moving these can brick an update or wipe the owner's calibration.
+- **Untested on a real module.** Never say something works on the hardware unless the owner confirmed it. Say "builds" or "renders" instead.
+- Don't edit `streams/`, `stmlib/`, `stm_audio_bootloader/` or other modules. Tomline reuses them unchanged; wrap or copy into `tomline/` instead.
+- Keep the flash layout: bootloader 0x08000000 (16 KB), app 0x08004000 (112 KB), settings 0x0801F000, calibration 0x0801FC00. Moving these can brick an update or wipe the owner's calibration.
 - Keep the encoder settings (`-s 48000 -b 12000 -c 6000 -p 256`): the Streams bootloader expects them.
 - Never delete or overwrite `tomline/release/streams_1.01_original.wav`; it is the way back to stock.
-- Only add a new file to `tomline/release/` when the owner asks for a release. Use the next version number; never
-  overwrite an old one.
+- Only add a new file to `tomline/release/` when the owner asks for a release. Release the build the owner tried, under its own build number (`tomline-vNN.wav` / `.bin`, see "Build numbers"); never overwrite an old one. The older `tomline-0.1`–`0.4` files stay as they are.
 - Don't add packages, downloads or network calls without asking.
 
 ## Scope and workflow
 
-- One task = one GitHub issue = one branch = one small PR. If the work grows past the issue, stop and say so; propose a
-  follow-up issue instead of doing it.
-- Before coding, restate the goal and "done when" in 2–3 lines. For anything touching flash layout, calibration, saved
-  settings or the bootloader, describe the plan and wait for an OK.
-- Branch from the newest `tomline-firmware` (first command above, before any work) and open the PR against it. Branch names: `<agent>/<issue-number>-<short-topic>`,
-  e.g. `claude/12-lt-decay-range`.
-- Commits: one change each. Subject ≤ 72 chars, imperative, no semicolon lists ("Fix LT pitch drift at high V/oct").
-  Add a body only for the why.
+- Branch from the newest `tomline-firmware` (first command above) and open the PR against it, e.g. `claude/12-lt-decay-range`.
+- Commits: no semicolon lists ("Fix LT pitch drift at high V/oct"). Add a body only for the why.
 - Add or update a check in `tomline/test/render.cc` for every voice or parameter change.
-- Don't push to `tomline-firmware` or `master`. Open a PR and let the owner merge. `.github/pull_request_template.md`
+- **Every finished task ends with a PR against `tomline-firmware`. Open it yourself, never ask whether to; this is the owner's
+  standing permission.** Don't push to `tomline-firmware` or `master`; let the owner merge. `.github/pull_request_template.md`
   has the sections below.
 
 ## PR description
@@ -105,11 +136,8 @@ Keep it short. Use exactly these sections:
 
 ## Browser model first
 
-- Tests and demos run in the browser model first (`tomline/browser/`, online at
-  https://claude.ai/artifact/Ad2fPxFnc93cGY7k4Hzxwt), then on the module.
-- Its `BEGIN FIRMWARE PORT` block must stay bit-exact with `voice.cc` and `parameters.cc`. After changing either,
-  update the port, run `compare_browser.js` (must say IDENTICAL), run `tools/make_standalone.py`, and republish the
-  online version.
+- Tests and demos run in the browser model first (`tomline/browser/`, online at https://claude.ai/artifact/Ad2fPxFnc93cGY7k4Hzxwt), then on the module.
+- Its `BEGIN FIRMWARE PORT` block must stay bit-exact with `voice.cc` and `parameters.cc`. After changing either, update the port, run `compare_browser.js` (must say IDENTICAL), run `tools/make_standalone.py`, and republish the online version.
 
 ## Notes
 
@@ -118,5 +146,16 @@ Keep it short. Use exactly these sections:
   highlighted and labelled with what they do, one view per layer. Current one: https://claude.ai/artifact/U51rhAbef4VycZWjVJHTs3;
   update it after every control change.
 - Hand over a new `.wav` with the flashing steps from `tomline/README.md` ("Flashing") every time, even if not asked.
-  Never hand over a plain `tomline.wav`: copy it to `build/tomline/tomline-test-<topic>-<short commit>.wav` and send that,
-  so the owner can tell test builds apart.
+  Name it as in "Build numbers" below.
+
+## Build numbers (the owner's rule)
+
+Every `.wav` you hand over gets the next number: v14, v15, v16... The owner finds the latest by the highest number.
+
+- Take the number from "Next build" in `tomline/VERSIONS.md` on the newest `tomline-firmware`. If the owner gave you a
+  number, use that one instead.
+- Copy `build/tomline/tomline.wav` to `build/tomline/tomline-vNN-<topic>.wav` (e.g. `tomline-v15-gain-staging.wav`) and
+  hand over that. Never put a commit code, date or "test" in the file name: the commit goes in the `VERSIONS.md` row and
+  in your message.
+- In the same PR, add the row to `VERSIONS.md` and raise "Next build" by one. Two sessions at once can pick the same
+  number: if an open PR already claims yours, take the next free one and say so.
